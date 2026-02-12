@@ -2,4 +2,4 @@ Flask
 PyPDF2
 python-docx
 scikit-learn
-# spacy  <-- Commented out to prevent build errors. Install manually if Visual C++ tools are present.
+gunicorn

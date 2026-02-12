@@ -2,7 +2,11 @@
 
 ![ResumeAI](https://img.shields.io/badge/Status-Active-success) ![Python](https://img.shields.io/badge/Python-3.x-blue) ![Flask](https://img.shields.io/badge/Flask-2.x-lightgrey)
 
-An advanced, AI-powered tool designed to parse resumes (PDF/DOCX), extract key technical skills, and compare them against job descriptions to provide an ATS compatibility score and actionable improvement suggestions.
+An intelligent, full-stack application designed to optimize resume-to-job alignment using Natural Language Processing (NLP). 
+
+**ResumeAI** acts as a personal career assistant, parsing complex resume formats (PDF/DOCX) to extract technical skills and cross-reference them with job descriptions. It features a custom **Weighted Scoring Algorithm** that simulates Applicant Tracking Systems (ATS), providing users with a realistic "Match Score," missing keyword identification, and actionable insights to improve their hiring potential.
+
+Built with a focus on performance and detailed analytics, it includes a persistent database history and a premium, responsive UI.
 
 ## 🚀 Features
 
