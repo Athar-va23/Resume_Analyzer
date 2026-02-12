@@ -1,0 +1,5 @@
+We are looking for a Software Engineer with:
+- 5+ years experience
+- Proficiency in Python, Django, React, SQL
+- Experience with AWS and cloud infrastructure
+- Strong communication skills

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResumeAI | Smart Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    function updateFileName(input) {
+      const wrapper = document.querySelector('.file-upload-wrapper');
+      if (input.files && input.files.length > 0) {
+        if (input.files.length === 1) {
+          wrapper.setAttribute('data-text', input.files[0].name);
+        } else {
+          wrapper.setAttribute('data-text', `${input.files.length} files selected`);
+        }
+        wrapper.classList.add('has-file');
+      }
+    }
+  </script>
+  <style>
+    /* Inline tweak for JS dynamic content */
+    .file-upload-wrapper.has-file::before {
+      content: attr(data-text) !important;
+      color: var(--primary-color);
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>ResumeAI</h1>
+      <p>Elevate your career with AI-powered resume optimization. Beat the ATS today.</p>
+      <div style="margin-top: 1rem;">
+        <a href="/history"
+          style="color: var(--primary-color); text-decoration: none; font-weight: 600; border-bottom: 2px solid transparent; transition: border-color 0.2s;">View
+          History</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <form action="/" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="file">1. Upload your Resume</label>
+          <div class="file-upload-wrapper">
+            <input type="file" name="file" id="file" accept=".pdf,.docx" multiple required
+              onchange="updateFileName(this)">
+          </div>
+          <small style="color: var(--text-muted); margin-top: 0.75rem; display: block; text-align: center;">Supported
+            formats: PDF, DOCX</small>
+        </div>
+
+        <div class="form-group">
+          <label for="job_description">2. Paste Job Description</label>
+          <textarea name="job_description" id="job_description" rows="8"
+            placeholder="Paste the full job description here..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn">Analyze & Optimize</button>
+      </form>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="flash-messages">
+      {% for message in messages %}
+      <div class="alert">
+        <span>⚠️</span> {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+  </div>
+</body>
+
+</html>

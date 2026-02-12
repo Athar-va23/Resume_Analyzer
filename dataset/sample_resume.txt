@@ -1,0 +1,6 @@
+John Doe
+Software Engineer with 5 years experience.
+Python, SQL, HTML, CSS, JavaScript, React, Django.
+Managed AWS infrastructure.
+Worked at Tech Corp.
+johndoe@example.com

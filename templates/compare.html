@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard | ResumeAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 1rem;
+        }
+
+        .leaderboard-table th {
+            padding: 1rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .leaderboard-table td {
+            padding: 1.5rem 1rem;
+            background: white;
+            vertical-align: middle;
+        }
+
+        .leaderboard-table tr.entry-row td:first-child {
+            border-top-left-radius: 1rem;
+            border-bottom-left-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), inset 1px 0 0 #fff;
+            /* fake left border */
+        }
+
+        .leaderboard-table tr.entry-row td:last-child {
+            border-top-right-radius: 1rem;
+            border-bottom-right-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), inset -1px 0 0 #fff;
+            /* fake right border */
+        }
+
+        /* Middle cells shadow hack */
+        .leaderboard-table tr.entry-row td {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .rank-badge {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin: 0 auto;
+        }
+
+        .rank-1 .rank-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FDB931 100%);
+            color: #7a5c00;
+            box-shadow: 0 4px 10px rgba(253, 185, 49, 0.4);
+        }
+
+        .rank-2 .rank-badge {
+            background: linear-gradient(135deg, #E0E0E0 0%, #BDBDBD 100%);
+            color: #616161;
+            box-shadow: 0 4px 10px rgba(189, 189, 189, 0.4);
+        }
+
+        .rank-3 .rank-badge {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+            color: #5a2d0c;
+            box-shadow: 0 4px 10px rgba(160, 82, 45, 0.4);
+        }
+
+        .rank-other .rank-badge {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 99px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+        }
+
+        .score-high .progress-bar-fill {
+            background: var(--success-color);
+        }
+
+        .score-med .progress-bar-fill {
+            background: var(--warning-color);
+        }
+
+        .score-low .progress-bar-fill {
+            background: var(--danger-color);
+        }
+
+        .filename {
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="result-container">
+        <header>
+            <h1>Candidate Leaderboard</h1>
+            <p>Comparing <span style="font-weight: 700; color: var(--primary-color);">{{ results|length }}</span>
+                resumes against the text job description.</p>
+        </header>
+
+        <table class="leaderboard-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px; text-align: center;">Rank</th>
+                    <th>Candidate File</th>
+                    <th style="width: 300px;">Match Score</th>
+                    <th style="width: 150px;">Missing Skills</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in results %}
+                <tr
+                    class="entry-row {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                    <td>
+                        <div class="rank-badge">{{ loop.index }}</div>
+                    </td>
+                    <td>
+                        <span class="filename">{{ res.filename }}</span>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                            {{ res.resume_skills|length }} relevant keywords found
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill"
+                                    style="width: {{ res.match_percentage }}%; background: {% if res.match_percentage >= 80 %}var(--success-color){% elif res.match_percentage >= 50 %}var(--warning-color){% else %}var(--danger-color){% endif %};">
+                                </div>
+                            </div>
+                            <span style="font-weight: 700; width: 40px; text-align: right;">{{ res.match_percentage
+                                }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if res.missing_skills %}
+                        <span class="skill-tag missing"
+                            style="display: inline-block; padding: 0.25rem 0.75rem; font-size: 0.8rem;">
+                            {{ res.missing_skills|length }} Missing
+                        </span>
+                        {% else %}
+                        <span class="skill-tag"
+                            style="display: inline-block; padding: 0.25rem 0.75rem; font-size: 0.8rem; background: rgba(16, 185, 129, 0.1); color: var(--success-color);">
+                            Perfect
+                        </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="actions" style="margin-top: 4rem;">
+            <button onclick="window.print()" class="btn">Download Report (PDF)</button>
+            <a href="/" class="btn secondary">Start New Analysis</a>
+        </div>
+    </div>
+</body>
+
+</html>

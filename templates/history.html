@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History | ResumeAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .history-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .history-table th {
+            padding: 1.25rem 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-align: left;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .history-table td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .score-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .score-high {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .score-med {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .score-low {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="result-container">
+        <header
+            style="text-align: left; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="font-size: 2rem;">Analysis History</h1>
+                <p style="margin: 0; font-size: 1rem;">Recent resume scans and their scores.</p>
+            </div>
+            <a href="/" class="btn" style="width: auto; padding: 0.75rem 1.5rem;">New Analysis</a>
+        </header>
+
+        {% if analyses %}
+        <div class="card" style="padding: 0; overflow-x: auto;">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Filename</th>
+                        <th>Score</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in analyses %}
+                    <tr onclick="window.location='{{ url_for('view_analysis', analysis_id=item.id) }}'"
+                        style="cursor: pointer;">
+                        <td style="color: var(--text-muted);">{{ item.timestamp }}</td>
+                        <td style="font-weight: 600; color: var(--text-main);">{{ item.filename }}</td>
+                        <td>
+                            <span
+                                class="score-pill {% if item.match_percentage >= 80 %}score-high{% elif item.match_percentage >= 50 %}score-med{% else %}score-low{% endif %}">
+                                {{ item.match_percentage }}%
+                            </span>
+                        </td>
+                        <td>
+                            <span style="color: var(--primary-color); font-weight: 600; font-size: 0.9rem;">View
+                                -></span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card" style="text-align: center; padding: 4rem;">
+            <p>No analysis history found. Start by scanning a resume!</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>

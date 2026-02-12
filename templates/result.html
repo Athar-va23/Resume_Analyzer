@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Report | ResumeAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Specific tweaks for result page */
+        .skill-tag {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--primary-color);
+        }
+
+        .skill-tag.missing {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .score-card {
+            background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.1), transparent 40%),
+                linear-gradient(to bottom right, #ffffff, #f8fafc);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="result-container">
+        <header>
+            <h1 style="font-size: 2.5rem;">Analysis Report</h1>
+            <p>Here is how your resume stacks up against the job description.</p>
+        </header>
+
+        <div class="score-card">
+            <h2
+                style="color: var(--text-muted); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.1em; margin-bottom: 0;">
+                ATS Compatibility Score</h2>
+            <div class="score-circle">
+                <span class="percentage">{{ match_percentage }}%</span>
+            </div>
+            <p style="max-width: 500px; margin: 0 auto; color: var(--text-muted);">
+                {% if match_percentage >= 80 %}
+                <span style="color: var(--success-color); font-weight: 700;">Excellent!</span> Your resume is highly
+                optimized for this role.
+                {% elif match_percentage >= 50 %}
+                <span style="color: var(--warning-color); font-weight: 700;">Good start.</span> You have some key terms,
+                but there's room for improvement.
+                {% else %}
+                <span style="color: var(--danger-color); font-weight: 700;">Needs Work.</span> Consider tailoring your
+                resume more closely to the job description.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="details-grid">
+            <!-- Detected Skills -->
+            <div class="card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem;">
+                    <h3>Detected Keywords</h3>
+                    <span
+                        style="background: var(--primary-color); color: white; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700;">{{
+                        resume_skills|length }}</span>
+                </div>
+
+                {% if resume_skills %}
+                <div class="skills-graph">
+                    {% for skill in resume_skills %}
+                    <div class="skill-bar-row">
+                        <span class="skill-label" title="{{ skill.skill }}">{{ skill.skill }}</span>
+                        <div class="skill-bar-container">
+                            <!-- Arbitrary scale: 1 count = 15% width, max 100% -->
+                            <div class="skill-bar-fill" style="width: calc({{ skill.count }} * 15%); max-width: 100%;">
+                            </div>
+                        </div>
+                        <span class="skill-count">{{ skill.count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 3rem 0; opacity: 0.6;">
+                    <p>No specific technical keywords detected.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem;">
+                    <h3>Missing Keywords</h3>
+                    {% if missing_skills %}
+                    <span
+                        style="background: var(--danger-color); color: white; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700;">{{
+                        missing_skills|length }}</span>
+                    {% else %}
+                    <span
+                        style="background: var(--success-color); color: white; padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700;">0</span>
+                    {% endif %}
+                </div>
+
+                {% if missing_skills %}
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">These critical keywords
+                    appear in the Job Description but are missing from your resume:</p>
+                <div class="skills-list">
+                    {% for skill in missing_skills %}
+                    <span class="skill-tag missing">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 2rem;">
+                    <span style="font-size: 4rem; display: block; margin-bottom: 1rem;">🎉</span>
+                    <h4 style="margin-bottom: 0.5rem;">Perfect Match!</h4>
+                    <p style="color: var(--text-muted);">We couldn't find any missing keywords from our database.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card suggestions">
+            <h3>Optimize Your Resume</h3>
+            <ul>
+                {% for suggestion in suggestions %}
+                <li>{{ suggestion }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="actions">
+            <button onclick="window.print()" class="btn">Download PDF Report</button>
+            <a href="/" class="btn secondary">Analyze Another</a>
+        </div>
+    </div>
+</body>
+
+</html>
